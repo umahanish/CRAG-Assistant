@@ -23,7 +23,8 @@ def run_assistant(query: str):
         "regen_count": 0,
         "hallucination_feedback": None,
         "needs_rewrite": False,
-        "is_grounded": True
+        "is_grounded": True,
+        "web_searched": False
     }
 
     t0 = time.time()

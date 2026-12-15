@@ -27,4 +27,5 @@ class RetrieverNode:
 
         # Append web search snippets to documents
         state["documents"] = web_results
+        state["web_searched"] = True
         return state

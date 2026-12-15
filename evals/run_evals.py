@@ -47,7 +47,8 @@ def run_evaluation_suite():
             "regen_count": 0,
             "hallucination_feedback": None,
             "needs_rewrite": False,
-            "is_grounded": True
+            "is_grounded": True,
+            "web_searched": False
         }
 
         final_state = app.invoke(initial_state)
@@ -81,7 +82,7 @@ def run_evaluation_suite():
     print("📊 RAGAS EVALUATION SCORES:")
     print("=" * 50)
     df = scores.to_pandas()
-    print(df[["user_input", "faithfulness", "answer_relevance"]])
+    print(df[["user_input", "faithfulness", "answer_relevancy"]])
 
     os.makedirs("evals", exist_ok=True)
     df.to_csv("evals/eval_results.csv", index=False)

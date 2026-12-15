@@ -13,4 +13,5 @@ class AgentState(TypedDict):
     hallucination_feedback: Optional[str]
     needs_rewrite: bool
     is_grounded: bool
+    web_searched: bool
     messages: List[Dict[str, str]]
