@@ -1,3 +1,4 @@
+import hashlib
 import os
 from typing import List
 from langchain_community.document_loaders import TextLoader, DirectoryLoader, PyPDFLoader
@@ -50,14 +51,21 @@ class VectorStoreManager:
         )
         chunks = text_splitter.split_documents(documents)
 
-        # Fix: Assign return object to `vectorstore`
+        # Stable ids (source + page + content) so re-indexing the same files
+        # upserts existing chunks instead of adding duplicates.
+        unique_chunks = {}
+        for chunk in chunks:
+            key = f"{chunk.metadata.get('source', '')}|{chunk.metadata.get('page', '')}|{chunk.page_content}"
+            unique_chunks[hashlib.sha256(key.encode("utf-8")).hexdigest()] = chunk
+
         vectorstore = Chroma.from_documents(
-            documents=chunks,
+            documents=list(unique_chunks.values()),
+            ids=list(unique_chunks.keys()),
             embedding=self.embeddings,
             collection_name=self.collection_name,
             persist_directory=self.persist_directory
         )
-        print(f"✅ Ingestion complete! Added {len(chunks)} chunk(s) from {len(documents)} file(s).")
+        print(f"✅ Ingestion complete! Indexed {len(unique_chunks)} chunk(s) from {len(documents)} file(s).")
         return vectorstore
 
 

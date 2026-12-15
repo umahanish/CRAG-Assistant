@@ -97,7 +97,8 @@ if user_query := st.chat_input("Ask a question or follow-up..."):
                 "regen_count": 0,
                 "hallucination_feedback": None,
                 "needs_rewrite": False,
-                "is_grounded": True
+                "is_grounded": True,
+                "web_searched": False
             }
 
             langfuse_handler = get_langfuse_handler()

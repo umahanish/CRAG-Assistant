@@ -19,6 +19,7 @@ class Settings:
     CHUNK_OVERLAP: int = 50
 
     MAX_RETRY_LOOPS: int = 3
+    MAX_HALLUCINATION_RETRIES: int = 2
 
 
 settings = Settings()

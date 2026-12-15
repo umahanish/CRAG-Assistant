@@ -6,6 +6,7 @@ from src.nodes.grader import EvaluatorEngine
 from src.nodes.rewriter import QueryRewriterNode
 from src.nodes.generator import GeneratorNode
 from src.graph.edges import decide_after_grading, decide_after_hallucination_check
+from config.settings import settings
 
 # Initialize components
 retriever_node = RetrieverNode()
@@ -61,8 +62,19 @@ def check_hallucination_node(state: AgentState) -> AgentState:
         state["is_grounded"] = False
         state["hallucination_feedback"] = result.explanation
         state["regen_count"] = current_regens + 1
+        if state["regen_count"] >= settings.MAX_HALLUCINATION_RETRIES:
+            # Out of retries: return the best draft, but say it is unverified.
+            state["generation"] = (
+                "⚠️ Note: this answer could not be fully verified against the sources "
+                "and may contain unsupported claims.\n\n" + generation
+            )
 
     return state
+def no_answer_node(state: AgentState) -> AgentState:
+    state["generation"] = ("I couldn't find information about this in your documents "
+                           "or on the web, so I won't guess.")
+    return state
+
 # --- GRAPH ASSEMBLY ---
 
 def build_graph():
@@ -75,6 +87,7 @@ def build_graph():
     workflow.add_node("query_rewriter", rewrite_node)
     workflow.add_node("generator", generate_node)
     workflow.add_node("hallucination_checker", check_hallucination_node)
+    workflow.add_node("no_answer", no_answer_node)
 
     # 2. Entry Point
     workflow.set_entry_point("retriever")
@@ -89,7 +102,8 @@ def build_graph():
         {
             "generate": "generator",
             "rewrite": "query_rewriter",
-            "web_search": "web_search"
+            "web_search": "web_search",
+            "no_answer": "no_answer"
         }
     )
 
@@ -98,6 +112,8 @@ def build_graph():
 
     # Route from Web Search directly to Grade Documents
     workflow.add_edge("web_search", "grade_documents")
+
+    workflow.add_edge("no_answer", END)
 
     # Route from Generator to Hallucination Checker
     workflow.add_edge("generator", "hallucination_checker")

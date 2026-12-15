@@ -55,7 +55,7 @@ This project implements a **Self-Correcting State Machine** that reflects on its
 
 ## Core Innovations
 
-- **Pydantic Structured Graders** — Uses `llama-3.1-8b-instant` via Groq for fast document relevance scoring and hallucination evaluations.
+- **Pydantic Structured Graders** — Uses `openai/gpt-oss-20b` via Groq for fast document relevance scoring and hallucination evaluations.
 - **Autonomous Query Transformation** — If initial vector search results yield zero relevant chunks, the agent rewrites the query using conversation history and target search terms.
 - **Web Search Fallback** — Automatically queries Tavily Web Search when local document coverage is insufficient.
 - **Hallucination Circuit Breaker** — Evaluates whether candidate responses are grounded in context facts. If an ungrounded claim is detected, critique feedback is injected back into the generator for correction.
@@ -108,7 +108,7 @@ agentic-research-assistant/
 
 | Category | Technology |
 |---|---|
-| LPU Inference | Groq API (`llama-3.3-70b-versatile` for synthesis, `llama-3.1-8b-instant` for evaluation) |
+| LPU Inference | Groq API (`openai/gpt-oss-120b` for synthesis, `openai/gpt-oss-20b` for evaluation) |
 | Agentic Orchestration | LangGraph, LangChain |
 | Vector Store & Embeddings | ChromaDB, `sentence-transformers/all-MiniLM-L6-v2` via `langchain-huggingface` |
 | Web Search | Tavily API |
